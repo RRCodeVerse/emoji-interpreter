@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emoji Interpreter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Changa+One&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css?v=1.1.0" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary">
+        <a class="brand" href="#interpreter" aria-label="Emoji Interpreter home">
+          <span class="brand-mark">
+            <img
+              class="emoji-img"
+              src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f60a.svg"
+              alt=""
+            />
+          </span>
+          <span>
+            <strong>Emoji</strong>
+            <small>Interpreter</small>
+          </span>
+        </a>
+
+        <nav class="nav-list">
+          <a href="#interpreter" class="nav-item active" data-view-link="interpreter">Interpreter</a>
+          <a href="#analyzer" class="nav-item" data-view-link="analyzer">Analyzer</a>
+          <a href="#dictionary" class="nav-item" data-view-link="dictionary">Dictionary</a>
+        </nav>
+
+        <div class="sidebar-note">
+          <span>Current view</span>
+          <strong id="sidebarView">Interpreter</strong>
+          <small id="appVersion" class="app-version">Loading…</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div id="geminiLimitBanner" class="gemini-limit-banner" hidden role="status" aria-live="polite">
+          <div class="gemini-limit-banner-inner">
+            <strong>Offline mode</strong>
+            <p id="geminiLimitMessage">Gemini limit reached. Using the built-in engine.</p>
+            <span id="geminiLimitCountdown" class="gemini-limit-countdown" hidden></span>
+          </div>
+        </div>
+
+        <section class="hero" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow">AI-style emoji intelligence</p>
+            <h1 id="page-title">Emoji Interpreter</h1>
+            <p class="hero-copy">
+              Translate text into expressive emoji sequences, explain emoji meaning, and analyze
+              emotional tone in focused, separate workspaces.
+            </p>
+          </div>
+          <div class="hero-orbit" aria-hidden="true">
+            <span><img class="emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4ac.svg" alt="" /></span>
+            <span><img class="emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/2728.svg" alt="" /></span>
+            <span><img class="emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f4a1.svg" alt="" /></span>
+            <span><img class="emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/2764.svg" alt="" /></span>
+          </div>
+        </section>
+
+        <section id="interpreterView" class="app-view active-view" aria-label="Interpreter page">
+          <div class="workspace">
+          <div class="interpreter-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="section-kicker">Interpreter</p>
+                <h2>Generate meaning-aware emoji output</h2>
+              </div>
+              <div class="mode-toggle" role="tablist" aria-label="Interpreter mode">
+                <button class="mode-button active" type="button" data-mode="text">Text</button>
+                <button class="mode-button" type="button" data-mode="emoji">Emoji</button>
+              </div>
+            </div>
+
+            <label class="input-label" for="messageInput" id="inputLabel">Message</label>
+            <textarea
+              id="messageInput"
+              rows="8"
+              spellcheck="true"
+              placeholder="I finally finished my project after weeks of stress"
+            ></textarea>
+
+            <div class="panel-actions">
+              <button class="secondary-action" id="interpretButton" type="button">Interpret</button>
+            </div>
+
+            <div class="quick-prompts" aria-label="Example prompts">
+              <button type="button" data-example="I finally finished my project after weeks of stress">
+                <img class="inline-emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f3c6.svg" alt="" />
+                Achievement
+              </button>
+              <button type="button" data-example="I don't know what will happen tomorrow but I feel hopeful">
+                <img class="inline-emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/2728.svg" alt="" />
+                Hopeful
+              </button>
+              <button type="button" data-example="&#x1f436;&#x2764;&#xfe0f;&#x1f3e0;">
+                <img class="inline-emoji-img" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f436.svg" alt="" />
+                Emoji story
+              </button>
+            </div>
+
+            <div class="result-block" aria-live="polite">
+              <div class="result-heading">
+                <span id="resultTitle">Dynamic emoji sequence</span>
+                <div class="result-actions">
+                  <button class="icon-action" id="saveFavorite" type="button" aria-label="Save to favorites">
+                    Save to Favorites
+                  </button>
+                  <button class="icon-action" id="copyResult" type="button" aria-label="Copy result">
+                    Copy
+                  </button>
+                </div>
+              </div>
+              <div class="thinking" id="thinkingIndicator" hidden>
+                <span></span><span></span><span></span>
+                Thinking...
+              </div>
+              <div class="error-box" id="errorBox" hidden></div>
+              <div class="emoji-sequence" id="emojiSequence"></div>
+              <div class="structured-result" id="structuredResult"></div>
+              <p id="interpretationText"></p>
+            </div>
+          </div>
+
+          <aside id="historyPanelRoot" aria-label="Interpretation history"></aside>
+          </div>
+
+          <section class="suggestions-section" aria-labelledby="suggestions-title">
+            <div class="section-header">
+              <div>
+                <p class="section-kicker">Emoji experience</p>
+                <h2 id="suggestions-title">Why these emojis</h2>
+              </div>
+              <button class="secondary-action" id="shuffleSuggestions" type="button">Refresh</button>
+            </div>
+            <div class="emoji-card-grid" id="suggestionGrid"></div>
+          </section>
+
+          <div id="favoritesPanelRoot" class="favorites-mount"></div>
+        </section>
+
+        <section id="analyzerView" class="app-view" aria-label="Analyzer page">
+          <div class="analyzer-layout">
+            <div class="interpreter-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="section-kicker">Analyzer</p>
+                  <h2>Analyze emotional tone only</h2>
+                </div>
+                <span class="confidence-pill" id="analyzerConfidence">0%</span>
+              </div>
+
+              <label class="input-label" for="analyzerInput">Text or emoji message</label>
+              <textarea
+                id="analyzerInput"
+                rows="9"
+                spellcheck="true"
+                placeholder="Paste any sentence or emoji sequence to analyze its emotional breakdown."
+              ></textarea>
+
+              <div class="panel-actions">
+                <button class="secondary-action" id="analyzeButton" type="button">Analyze</button>
+              </div>
+
+              <div class="thinking" id="analyzerThinking" hidden>
+                <span></span><span></span><span></span>
+                Thinking...
+              </div>
+              <div class="error-box" id="analyzerError" hidden></div>
+
+              <div class="tone-summary">
+                <span>Confidence read</span>
+                <p id="analyzerSummary">
+                  Enter text to see emotion percentages, confidence, and a concise tone summary.
+                </p>
+              </div>
+            </div>
+
+            <aside class="analytics-panel" aria-label="Emotion analytics">
+              <div class="panel-heading compact">
+                <div>
+                  <p class="section-kicker">Emotion analytics</p>
+                  <h2 id="primaryTone">Neutral tone</h2>
+                </div>
+              </div>
+              <div class="emotion-bars" id="emotionBars"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="dictionaryView" class="app-view" aria-label="Dictionary page">
+          <section class="dictionary-section" aria-labelledby="dictionary-title">
+            <div class="section-header">
+              <div>
+                <p class="section-kicker">Dictionary</p>
+                <h2 id="dictionary-title">Browse emoji meanings</h2>
+              </div>
+              <label class="search-box">
+                <span>Search</span>
+                <input id="dictionarySearch" type="search" placeholder="Search emotion, coffee, travel..." />
+              </label>
+            </div>
+
+            <div class="category-tabs" id="categoryTabs" aria-label="Emoji categories"></div>
+            <div class="dictionary-grid" id="dictionaryGrid"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+    <script type="module" src="./app.js?v=1.1.0"></script>
+  </body>
+</html>
